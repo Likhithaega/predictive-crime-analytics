@@ -5,6 +5,9 @@ import numpy as np
 app = Flask(__name__)
 
 model=pickle.load(open('model.pkl','rb'))
+for estimator in getattr(model, "estimators_", []):
+    if not hasattr(estimator, "monotonic_cst"):
+        estimator.monotonic_cst = None
 
 
 @app.route('/')
@@ -15,7 +18,7 @@ def hello_world():
 @app.route('/predict',methods=['POST','GET'])
 def predict():
     int_features=[x for x in request.form.values()]
-    final=[np.array(int_features)]
+    final=[np.array(int_features, dtype=float)]
     print(int_features)
     print(final)
     prediction=model.predict(final)[0]

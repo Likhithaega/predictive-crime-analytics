@@ -25,6 +25,9 @@ import datetime
 
 
 model=pickle.load(open('model.pkl','rb'))
+for estimator in getattr(model, "estimators_", []):
+    if not hasattr(estimator, "monotonic_cst"):
+        estimator.monotonic_cst = None
     
 
 
@@ -77,7 +80,7 @@ def prediction1():
 @app.route('/predict',methods=['POST','GET'])
 def predict():
     int_features=[x for x in request.form.values()]
-    final=[np.array(int_features)]
+    final=[np.array(int_features, dtype=float)]
     print(int_features)
     print(final)
     prediction=model.predict(final)[0]
